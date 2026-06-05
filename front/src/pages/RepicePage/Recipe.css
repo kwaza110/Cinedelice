@@ -1,0 +1,156 @@
+.Info{
+    text-align: start;
+    background: rgb(15, 15, 15);
+    padding: 8px 8px 1px 8px;
+    margin-bottom: 20px;
+
+    h2{
+        margin-bottom: 0;
+    }
+    h4{
+        margin: 0;
+    }
+}
+.Recipe-Info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+
+.Recipe-Info li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: #1f1f1f;
+    padding: 10px 14px;
+    border-radius: 10px;
+}
+
+.Recipe-Info img {
+    width: 18px;
+    height: 18px;
+}
+
+.Nav{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    
+    button{
+        width: 100vw;
+        background-color: transparent;
+        border: none;
+        border-bottom: 1px solid var(--tertiary-color);
+    }
+}
+
+.Ingredients{
+    overflow-y: hidden;
+    text-align: start;
+    gap: 12px;
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+
+}
+
+.Steps{
+    text-align: start;
+    gap: 12px;
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+
+.List {
+    max-height: 300px;    
+    overflow-y: auto;     
+   overflow-x: hidden;
+    padding-right: 8px;   
+    margin-bottom: 25px;  
+
+     background: rgb(15, 15, 15);
+    
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 10px;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+        background: gold;
+    }
+}
+
+
+.Comments {
+    margin-top: 20px;
+}
+
+.Comment {
+    background: #1e1e1e;
+    border-radius: 14px;
+    padding: 2px 18px;
+    margin: 20px;
+    p {
+        color: #d0d0d0;
+        line-height: 1.5;
+        margin-top: 12px; /* Remplacé 5% par des pixels pour un meilleur contrôle */
+        text-align: start;
+    }
+}
+
+.CommentHeader {
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    h4 {
+        margin: 0;
+        color: #fff;
+    }
+}
+
+.CommentForm {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.CommentInput {
+    flex: 1;
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+
+    &:focus {
+        border-color: gold; 
+    }
+}
+
+.CommentButton {
+    background: gold;
+    color: #121212;
+    border: none;
+    border-radius: 8px;
+    padding: 0 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &:hover {
+        opacity: 0.9;
+    }
+}

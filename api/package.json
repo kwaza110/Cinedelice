@@ -6,9 +6,9 @@
 		"======= Pour la prod =======": "========================",
 		"start": "node dist/server.js",
 		"build": "tsc",
-		"docker:start": "npm run db:migrate:deploy && npm run start",
+		"docker:start": "npx prisma db push && npx tsx ./src/models/seeding.ts && npm run dev",
 		"======= Pour le dev ========": "========================",
-		"dev": "tsx --watch server.ts",
+		"dev": "nodemon --exec tsx server.ts --legacy-watch --delay 1",
 		"======= Pour la BDD ========": "========================",
 		"db:migrate:dev": "prisma migrate dev",
 		"db:migrate:deploy": "prisma migrate deploy",
@@ -30,7 +30,12 @@
 		"cors": "^2.8.6",
 		"dotenv": "^17.4.2",
 		"express": "^5.2.1",
+		"express-rate-limit": "^8.5.2",
+		"express-xss-sanitizer": "^2.0.2",
+		"helmet": "^8.2.0",
 		"jsonwebtoken": "^9.0.3",
+		"multer": "^2.1.1",
+		"nodemailer": "^8.0.10",
 		"prisma": "^7.8.0",
 		"winston": "^3.19.0",
 		"zod": "^4.4.3"
@@ -38,11 +43,19 @@
 	"devDependencies": {
 		"@types/cors": "^2.8.19",
 		"@types/express": "^5.0.6",
+		"@types/express-xss-sanitizer": "^2.0.0",
 		"@types/jsonwebtoken": "^9.0.10",
+		"@types/multer": "^2.1.0",
 		"@types/node": "^25.9.1",
+		"@types/nodemailer": "^8.0.0",
 		"nodemon": "^3.1.14",
 		"ts-node-dev": "^2.0.0",
 		"tsx": "^4.22.3",
 		"typescript": "^6.0.3"
-	}
+	},
+	"description": "",
+	"main": "index.js",
+	"keywords": [],
+	"author": "",
+	"license": "ISC"
 }

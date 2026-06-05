@@ -1,6 +1,5 @@
 import jwt from "jsonwebtoken";
 import { randomBytes } from "node:crypto";
-import type { Response } from "express";
 import type { User } from "../models/index.ts";
 import { config } from "../../config.ts";
 
@@ -16,7 +15,7 @@ export function generateAuthTokens(user: User) {
         role: user.role,
     };
 
-    const accessToken = jwt.sign(payload, config.jwtSecret, {
+    const accessToken = jwt.sign(payload, config.accessTokenSecret, {
         expiresIn: "15m",
     });
 
@@ -36,23 +35,14 @@ export function generateAuthTokens(user: User) {
     };
 }
 
-const isProduction = process.env.NODE_ENV === "production";
+export function generateResetPasswordToken(user: User) {
+    const payload = {
+        id: user.id,
+    };
 
-export function setAccessTokenCookie(res: Response, accessToken: Token) {
-    res.cookie("accessToken", accessToken.token, {
-        httpOnly: true,
-        maxAge: accessToken.expiresInMS,
-        sameSite: "none",
-        secure: isProduction,
+    const resetToken = jwt.sign(payload, config.resetTokenSecret, {
+        expiresIn: "15m",
     });
-}
 
-export function setRefreshTokenCookie(res: Response, refreshToken: Token) {
-    res.cookie("refreshToken", refreshToken.token, {
-        httpOnly: true,
-        maxAge: refreshToken.expiresInMS,
-        sameSite: "none",
-        secure: isProduction,
-        path: "/api/auth/refresh",
-    });
+    return resetToken;
 }
