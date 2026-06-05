@@ -4,18 +4,17 @@ import type { Request, Response } from "express";
 import type { User } from "../models/index.ts"
 import { prisma } from "../models/index.ts";
 import { ConflictError, UnauthorizedError } from "../lib/errors.ts";
-import { generateAuthTokens, generateResetPasswordToken, type Token } from "../lib/tokens.ts";
-import { sendResetPasswordEmail } from "../lib/mailer.ts";
+import { generateAuthTokens, setAccessTokenCookie, setRefreshTokenCookie, type Token } from "../lib/tokens.ts";
 
 export async function registerUser(req: Request, res: Response) {
     const registerUserBodySchema = z
         .object({
-        username: z.string().min(2).max(30),
+        username: z.string().min(2).max(100),
         email: z.email(),
         password: z
             .string()
             .min(12)
-            .max(30)
+            .max(100)
             .regex(/[a-z]/, "Password must contain at least one lowercase caracter")
             .regex(/[A-Z]/, "Password must contain at least one uppercase caracter")
             .regex(/[0-9]/, "Password must contain at least one number"),
@@ -78,16 +77,33 @@ export async function loginUser(req: Request, res: Response) {
 
     await replaceRefreshTokenInDatabase(refreshToken, user);
 
+    setAccessTokenCookie(res, accessToken);
+    setRefreshTokenCookie(res, refreshToken);
+
     res.json({ accessToken, refreshToken });
 }
 
 export async function logoutUser(req: Request, res: Response) {
     await prisma.refreshToken.deleteMany({ where: { userId: req.user.id } });
+    res.clearCookie("accessToken");
+    res.clearCookie("refreshToken", { path: "/api/auth/refresh" });
     res.status(204).end();
 }
 
+export async function getAuthenticatedUser(req: Request, res: Response) {
+    const user = await prisma.user.findUnique({
+        where: { id: req.user.id },
+        omit: { password: true },
+    });
+
+    if (!user)
+        throw new UnauthorizedError("Token payload doesn't match any user");
+
+    res.json(user);
+}
+
 export async function refreshTokens(req: Request, res: Response) {
-    const token = req.body?.refreshToken;
+    const token = req.cookies?.refreshToken || req.body?.refreshToken;
 
     if (!token) throw new UnauthorizedError("Refresh token not provided");
 
@@ -103,6 +119,8 @@ export async function refreshTokens(req: Request, res: Response) {
     }
     const { accessToken, refreshToken } = generateAuthTokens(existingToken.user);
     await replaceRefreshTokenInDatabase(refreshToken, existingToken.user);
+    setAccessTokenCookie(res, accessToken);
+    setRefreshTokenCookie(res, refreshToken);
     res.json({ accessToken, refreshToken });
 }
 
@@ -118,70 +136,4 @@ async function replaceRefreshTokenInDatabase(refreshToken: Token, user: User) {
         expiresAt: new Date(new Date().valueOf() + refreshToken.expiresInMS),
         },
     });
-}
-
-export async function forgetPassword(req: Request, res: Response) {
-    const { email } = req.body;
-
-    // On cherche l'utilisateur par email
-    const user = await prisma.user.findFirst({ where: { email } });
-
-    // Que l'email existe ou non, on retourne toujours le même message (sécurité : évite l'énumération d'emails)
-    if (!user) {
-        return res.status(200).json("If the email address is associated with an account, you will receive an email");
-    }
-
-    // Génération d'un JWT reset token (expire dans 15min)
-    const resetToken = generateResetPasswordToken(user);
-
-    // On hash le token avant de le stocker en base (sécurité : si la base est compromise, les tokens sont inutilisables)
-    const hashedResetToken = await argon2.hash(resetToken);
-
-    // Sauvegarde du token hashé en base
-    await prisma.user.update({
-        where: { id: user.id },
-        data: { resetToken: hashedResetToken }
-    });
-
-    // Envoi de l'email avec le token non hashé (le destinataire a besoin du token original)
-    await sendResetPasswordEmail(email, resetToken);
-
-    // Même message que si l'utilisateur n'existe pas (sécurité)
-    return res.status(200).json("If the email address is associated with an account, you will receive an email");
-}
-
-export async function resetPassword(req: Request, res: Response) {
-    const resetPasswordBodySchema = z.object({
-        email: z.email(),
-        resetToken: z.string(),
-        newPassword: z.string().min(8),
-    });
-
-    const { email, resetToken, newPassword } = await resetPasswordBodySchema.parseAsync(req.body);
-
-    const user = await prisma.user.findFirst({ where: { email } });
-
-    if (!user || !user.resetToken) {
-        throw new UnauthorizedError("Invalid or expired reset token");
-    }
-
-    const isMatching = await argon2.verify(user.resetToken, resetToken);
-
-    if (!isMatching) {
-        throw new UnauthorizedError("Invalid or expired reset token");
-    }
-
-    // Hash du nouveau mot de passe
-    const hashedPassword = await argon2.hash(newPassword);
-
-    // Mise à jour du mot de passe et suppression du reset token
-    await prisma.user.update({
-        where: { id: user.id },
-        data: {
-            password: hashedPassword,
-            resetToken: null, // On supprime le token pour qu'il ne puisse pas être réutilisé
-        }
-    });
-
-    return res.status(200).json("Password reset successfully");
 }

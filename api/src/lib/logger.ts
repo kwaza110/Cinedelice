@@ -13,7 +13,7 @@ export const logger = createLogger({
             timestamp,
             level,
             message,
-            service: "CinéDélices-api",
+            service: "oquiz-api",
             pid: process.pid,
             ...meta,
         });
