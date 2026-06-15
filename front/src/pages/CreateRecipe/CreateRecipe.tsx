@@ -22,19 +22,14 @@ export default function CreateRecipe() {
   const units = ["g", "kg", "ml", "L", "cl", "pièce(s)", "c. à soupe", "c. à café", "pincée"];
 
   const [servings, setServings] = useState<string>("2");
+  
+ const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
 
   const thematics = [
     { id: 1, name: "Entrée" },
     { id: 2, name: "Plat" },
     { id: 3, name: "Dessert" },
     { id: 4, name: "Boisson" },
-  ];
-
-  const categories = [
-    { id: 1, name: "Film" },
-    { id: 2, name: "Série" },
-    { id: 3, name: "Manga" },
-    { id: 4, name: "Dessin Animé" },
   ];
 
   const difficulties = [
@@ -156,6 +151,18 @@ export default function CreateRecipe() {
     }
   };
 
+  // ── categorie ──────────────────────────────────────────────────────────────────
+  useEffect(() => {
+  apiFetch("/api/categories")
+    .then((r) => r.json())
+    .then((data) => {
+      setCategories(data);
+      if (data.length > 0) {
+        setSelectedCategoryId(data[0].id);
+        setCategorySearch(data[0].name);
+      }
+    });
+}, []);
   // ── Steps ──────────────────────────────────────────────────────────────────
   const [steps, setSteps] = useState<string[]>([""]);
 
